@@ -1,0 +1,163 @@
+
+    <div class="gmud-app-shell">
+      <div class="luminous-bg"></div>
+
+      <div class="dashboard-container">
+
+        <!-- REQUEST PANEL (SYNC) -->
+        <aside class="card glass bento-panel form-panel">
+          <div class="card-header">
+            <span class="header-icon">✨</span>
+            <div class="header-text">
+              <h3>SOLICITAR MUDANÇA</h3>
+              <div class="protocol-wrap">
+                <span class="protocol-prime">PROTOCOL: REST/SYNC</span>
+              </div>
+            </div>
+          </div>
+
+          <form [formGroup]="gmudForm" (ngSubmit)="onSubmit()" class="modern-form">
+            <div class="form-field">
+              <label>Objetivo da Mudança</label>
+              <input type="text" formControlName="title" placeholder="Ex: Upgrade de Cluster v2">
+            </div>
+
+            <div class="form-field">
+              <label>Descrição Detalhada <span class="required">*</span></label>
+              <textarea formControlName="description" rows="4" placeholder="Descreva os detalhes técnicos..."></textarea>
+              @if (gmudForm.get('description')?.invalid && gmudForm.get('description')?.touched) {
+                <span class="field-error">Campo obrigatório (10+ caracteres).</span>
+              }
+            </div>
+
+            <div class="form-field">
+              <label>Componente <span class="required">*</span></label>
+              <select formControlName="componentId">
+                <option value="">Selecione um componente...</option>
+                @for (comp of catalogComponents(); track comp.id) {
+                  <option [value]="comp.id">{{ comp.name }} — v{{ comp.version }}</option>
+                }
+              </select>
+              @if (gmudForm.get('componentId')?.invalid && gmudForm.get('componentId')?.touched) {
+                <span class="field-error">Selecione um componente.</span>
+              }
+            </div>
+
+            <div class="form-split">
+              <div class="form-field">
+                <label>Ambiente</label>
+                <select formControlName="environment">
+                  <option value="DEV">DEV (Develop)</option>
+                  <option value="QA">QA (Staging)</option>
+                  <option value="PROD">PROD (Production)</option>
+                </select>
+              </div>
+              <div class="form-field">
+                <label>Prioridade</label>
+                <select formControlName="changeType">
+                  <option value="NORMAL">NORMAL</option>
+                  <option value="EMERGENCY">EMERGENCY</option>
+                </select>
+              </div>
+            </div>
+
+            <button type="submit" class="submit-btn" [disabled]="isSubmitting()">
+              @if (isSubmitting()) {
+                <div class="loader-ring"></div>
+                <span>PROCESSANDO...</span>
+              } @else {
+                <span class="btn-main">GERAR GMUD</span>
+                <span class="btn-info">MÉTODO SÍNCRONO</span>
+              }
+            </button>
+          </form>
+        </aside>
+
+        <!-- MONITORING PANEL (ASYNC) -->
+        <main class="card glass bento-panel monitor-panel">
+          <header class="monitor-header">
+            <div class="title-sec">
+              <h1>MONITORAMENTO</h1>
+              <div class="live-status">
+                <span class="live-dot pulse-emerald"></span>
+                <span>CLUSTER ATIVO</span>
+              </div>
+            </div>
+
+            <!--div class="lux-timer">
+              <div class="timer-icon">🔄</div>
+              <div class="timer-content">
+                <span class="timer-label">PRÓXIMA CONSULTA</span>
+                <span class="timer-val">{{ countdown() }}s</span>
+              </div>
+            </div-->
+          </header>
+
+          <div class="table-outer">
+            <table class="modern-table">
+              <thead>
+                <tr>
+                  <th width="80">COD</th>
+                  <th>MUDANÇA / COMPONENTE</th>
+                  <th width="100">AMBIENTE</th>
+                  <th width="150" style="text-align: center;">STATUS</th>
+                  <th width="100" style="text-align: right;">HORÁRIO</th>
+                  <th width="60" style="text-align: center;">AÇÕES</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (item of changes(); track item.id) {
+                  <tr (click)="askDetail(item)">
+                    <td class="id-td"><small>#{{ item.id.substring(3, 7) }}</small></td>
+                    <td class="info-td">
+                      <div class="item-title">{{ item.title }}</div>
+                      <div class="item-meta">{{ componentName(item.componentId) }}</div>
+                    </td>
+                    <td class="env-td"><span class="env-chip">{{ item.environment }}</span></td>
+                    <td class="status-td">
+                      <div class="pill-badge" [attr.data-status]="item.status">
+                        <span class="dot"></span>
+                        <span class="txt">{{ item.status }}</span>
+                      </div>
+                    </td>
+                    <td class="time-td">{{ item.createdAt | date:'HH:mm:ss' }}</td>
+                    <td class="action-td" (click)="$event.stopPropagation()">
+                      <button class="detail-icon-btn" title="Ver detalhes" (click)="goToDetail(item)">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                          <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+                        </svg>
+                      </button>
+                    </td>
+                  </tr>
+                } @empty {
+                  <tr>
+                    <td colspan="6" class="empty-td">
+                      <div class="empty-placeholder">
+                        <div class="p-icon">🌫️</div>
+                        <p>Nenhuma mensagem no barramento de eventos.</p>
+                      </div>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </main>
+
+      </div>
+    </div>
+
+    <!-- CONFIRM DIALOG -->
+    @if (confirmChange(); as item) {
+      <div class="confirm-backdrop" (click)="cancelConfirm()">
+        <div class="confirm-box" @confirm (click)="$event.stopPropagation()">
+          <div class="confirm-icon">🔍</div>
+          <h4>Visualizar detalhes?</h4>
+          <p>Deseja abrir os detalhes da mudança:<br><strong>{{ item.title || item.description }}</strong></p>
+          <div class="confirm-actions">
+            <button class="confirm-cancel" (click)="cancelConfirm()">Cancelar</button>
+            <button class="confirm-ok" (click)="goToDetail(item)">Sim, abrir</button>
+          </div>
+        </div>
+      </div>
+    }

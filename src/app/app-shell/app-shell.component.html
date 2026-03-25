@@ -1,0 +1,35 @@
+<div class="shell">
+  <!-- Top Navbar -->
+  <header class="navbar">
+    <a routerLink="/chg" class="navbar-brand">
+      <span class="brand-avatar">V</span>
+      <div class="brand-text">
+        <span class="brand-name">Vivo</span>
+        <span class="brand-sub">Gestão de Mudanças</span>
+      </div>
+    </a>
+
+    <nav class="navbar-nav">
+      <a routerLink="/chg" routerLinkActive="active" class="nav-link">Monitoramento de GMUD</a>
+
+      <a routerLink="/components" routerLinkActive="active" class="nav-link">Componentes</a>
+    </nav>
+
+    <div class="navbar-actions">
+      <div class="store-info">
+        <span class="store-label">Portal de Operações</span>
+        <span class="store-attendant">Usuário: {{ userName() }}</span>
+      </div>
+
+      <div class="user-info">
+        <span class="user-avatar">{{ userInitial() }}</span>
+      </div>
+      <button class="btn btn-ghost btn-sm" (click)="logout()">Sair</button>
+    </div>
+  </header>
+
+  <!-- Main content -->
+  <main class="main-content">
+    <router-outlet />
+  </main>
+</div>

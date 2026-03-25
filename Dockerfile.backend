@@ -1,0 +1,11 @@
+# =========================================================
+# Dockerfile for Mock Backend (json-server / node)
+# =========================================================
+
+FROM node:20-alpine
+WORKDIR /app
+COPY package*.json ./
+RUN npm install
+COPY backend-mock/ ./backend-mock/
+EXPOSE 3001
+CMD ["node", "backend-mock/server.js"]

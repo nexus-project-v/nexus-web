@@ -1,0 +1,188 @@
+<div class="detail-page">
+
+  <!-- HEADER -->
+  <header class="detail-header">
+    <button class="back-btn" (click)="goBack()">
+      <span class="back-arrow">←</span>
+      <span>Voltar</span>
+    </button>
+    <div class="header-center"><h1>Detalhes da Mudança</h1></div>
+    <div class="header-right"></div>
+  </header>
+
+  @if (change(); as gmud) {
+    <div class="detail-body">
+
+      <!-- HERO -->
+      <div class="hero-card glass">
+        <div class="hero-left">
+          <span class="hero-cod">#{{ gmud.id.substring(0, 8) }}</span>
+          <div class="pill-badge" [attr.data-status]="gmud.status">
+            <span class="dot"></span>
+            <span class="txt">{{ gmud.status }}</span>
+          </div>
+        </div>
+        <h2 class="hero-title">{{ gmud.title }}</h2>
+      </div>
+
+      <!-- DESCRIÇÃO -->
+      <div class="section-card glass">
+        <div class="section-label">Descrição</div>
+        <p class="desc-text">{{ gmud.description }}</p>
+      </div>
+
+      <!-- CAMPOS -->
+      <div class="section-card glass fields-grid">
+        <div class="field-item">
+          <div class="field-label">Componente</div>
+          <div class="field-value mono">{{ componentName(gmud.componentId) }}</div>
+        </div>
+        <div class="field-item">
+          <div class="field-label">Ambiente</div>
+          <div class="field-value"><span class="env-chip">{{ gmud.environment }}</span></div>
+        </div>
+        <div class="field-item">
+          <div class="field-label">Tipo</div>
+          <div class="field-value">{{ gmud.changeType }}</div>
+        </div>
+        <div class="field-item">
+          <div class="field-label">Solicitante</div>
+          <div class="field-value">{{ gmud.requestBy }}</div>
+        </div>
+        <div class="field-item">
+          <div class="field-label">Criado em</div>
+          <div class="field-value mono small">{{ gmud.createdAt | date:'dd/MM/yyyy HH:mm:ss' }}</div>
+        </div>
+        <div class="field-item">
+          <div class="field-label">Atualizado em</div>
+          <div class="field-value mono small">{{ gmud.updatedAt | date:'dd/MM/yyyy HH:mm:ss' }}</div>
+        </div>
+        <div class="field-item full">
+          <div class="field-label">ID Completo</div>
+          <div class="field-value mono small">{{ gmud.id }}</div>
+        </div>
+      </div>
+
+      <!-- AGENDAMENTO — apenas DRAFT, logo após campos -->
+      @if (gmud.status === 'DRAFT') {
+        <div class="section-card glass">
+          <div class="schedule-banner">
+            <span class="sb-icon">📅</span>
+            <div class="sb-body">
+              <strong>Agendamento obrigatório</strong>
+              <p>Esta GMUD está em <b>DRAFT</b>. Crie um agendamento para avançá-la para VALIDATED.</p>
+            </div>
+          </div>
+          <form [formGroup]="scheduleForm" (ngSubmit)="submitSchedule(gmud.id)" class="schedule-form">
+            <div class="form-field">
+              <label>Responsável <span class="required">*</span></label>
+              <input type="text" formControlName="responsible" placeholder="Ex: devops-team">
+            </div>
+            <div class="form-split">
+              <div class="form-field">
+                <label>Início <span class="required">*</span></label>
+                <input type="datetime-local" formControlName="start">
+              </div>
+              <div class="form-field">
+                <label>Fim <span class="required">*</span></label>
+                <input type="datetime-local" formControlName="end">
+              </div>
+            </div>
+            @if (scheduleError()) {
+              <div class="schedule-err">{{ scheduleError() }}</div>
+            }
+            <button type="submit" class="schedule-btn" [disabled]="isSavingSchedule()">
+              @if (isSavingSchedule()) {
+                <div class="loader-ring"></div><span>Salvando...</span>
+              } @else {
+                <span>CRIAR AGENDAMENTO</span>
+              }
+            </button>
+          </form>
+        </div>
+      }
+
+      <!-- TIMELINE horizontal collapsible -->
+      <div class="collapsible-card glass">
+        <button class="collapse-header" (click)="timelineOpen.set(!timelineOpen())">
+          <div class="collapse-title">
+            <span class="collapse-icon">📋</span>
+            <span>Timeline de Status</span>
+            <span class="badge-count">{{ changeTimeline().length }}</span>
+          </div>
+          <span class="chevron" [class.open]="timelineOpen()">›</span>
+        </button>
+
+        @if (timelineOpen()) {
+          <div class="collapse-body">
+            @if (changeTimeline().length > 0) {
+              <div class="timeline-stepper">
+                @for (step of changeTimeline(); track step.id; let last = $last) {
+                  <div class="tl-step" [attr.data-status]="step.changeStatus">
+                    <div class="tl-step-label">{{ step.changeStatus }}</div>
+                    <div class="tl-step-dot-row">
+                      <div class="tl-step-line left" [class.hidden]="$first"></div>
+                      <div class="tl-step-dot"><div class="tl-step-inner"></div></div>
+                      <div class="tl-step-line right" [class.hidden]="last"></div>
+                    </div>
+                    <div class="tl-step-time">{{ step.createdDate | date:'dd/MM HH:mm' }}</div>
+                  </div>
+                }
+              </div>
+            } @else {
+              <div class="panel-empty">Sem eventos na timeline.</div>
+            }
+          </div>
+        }
+      </div>
+
+      <!-- LOG DE EVENTOS collapsible -->
+      <div class="collapsible-card glass">
+        <button class="collapse-header" (click)="logsOpen.set(!logsOpen())">
+          <div class="collapse-title">
+            <span class="collapse-icon">📡</span>
+            <span>Log de Eventos Kafka</span>
+            <span class="async-tag">ASYNC</span>
+            @if (status(); as st) {
+              <span class="badge-count">{{ st.log_change?.length ?? 0 }}</span>
+            }
+          </div>
+          <span class="chevron" [class.open]="logsOpen()">›</span>
+        </button>
+
+        @if (logsOpen()) {
+          <div class="collapse-body">
+            @if (status(); as st) {
+              @if (st.log_change && st.log_change.length > 0) {
+                <div class="log-stream">
+                  @for (log of st.log_change; track log.timestamp) {
+                    <div class="kafka-log-entry" [attr.data-level]="log.level">
+                      <span class="log-level">{{ log.level }}</span>
+                      <span class="log-time">{{ log.timestamp | date:'HH:mm:ss.SSS' }}</span>
+                      <span class="log-msg">{{ log.message }}</span>
+                    </div>
+                  }
+                </div>
+              } @else {
+                <div class="panel-empty">Sem logs disponíveis para este status.</div>
+              }
+            } @else {
+              <div class="panel-empty">
+                <div class="loader-ring sm"></div>
+                Carregando logs...
+              </div>
+            }
+          </div>
+        }
+      </div>
+
+    </div>
+
+  } @else {
+    <div class="loading-state">
+      <div class="loader-ring lg"></div>
+      <p>Carregando mudança...</p>
+    </div>
+  }
+
+</div>

@@ -1,0 +1,26 @@
+# =========================================================
+# Dockerfile for Frontend (Nginx with proxy)
+# =========================================================
+
+# Stage 1: Build Angular App
+FROM node:20-alpine AS build
+WORKDIR /app
+
+# Ferramentas de compilação necessárias para pacotes nativos no Alpine
+RUN apk add --no-cache python3 make g++
+
+COPY package*.json ./
+RUN npm install
+COPY . .
+RUN ./node_modules/.bin/ng build --configuration production
+
+# Stage 2: Serve with Nginx
+FROM nginx:alpine
+# Copy built files (path from angular.json outputPath + /browser)
+COPY --from=build /app/dist/nexus/browser /usr/share/nginx/html
+
+# Custom nginx config to handle SPA routing and API proxy
+COPY nginx.conf /etc/nginx/conf.d/default.conf
+
+EXPOSE 80
+CMD ["nginx", "-g", "daemon off;"]

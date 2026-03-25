@@ -1,0 +1,72 @@
+<div class="login-page">
+  <div class="mesh-bg"></div>
+  
+  <div class="login-card glass">
+
+    <!-- Brand Header -->
+    <div class="login-brand">
+      <div class="brand-logo">⚡</div>
+      <h1 class="brand-title">Nexus</h1>
+      <p class="brand-tagline">PLATFORM OPS · VIVO</p>
+    </div>
+
+    <!-- Login Form -->
+    <form [formGroup]="form" (ngSubmit)="onSubmit()" class="login-form">
+
+      @if (error()) {
+        <div class="alert alert-danger" role="alert">
+          {{ error() }}
+        </div>
+      }
+
+      <div class="form-group">
+        <label class="form-label" for="email">E-mail Corporativo</label>
+        <input
+          id="email"
+          type="email"
+          formControlName="email"
+          class="form-control"
+          placeholder="admin@nexus.com"
+          autocomplete="email"
+        />
+        @if (form.get('email')?.invalid && form.get('email')?.touched) {
+          <span class="form-error">E-mail inválido ou incompleto</span>
+        }
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="password">Password</label>
+        <input
+          id="password"
+          type="password"
+          formControlName="password"
+          class="form-control"
+          placeholder="••••••••"
+          autocomplete="current-password"
+        />
+        @if (form.get('password')?.invalid && form.get('password')?.touched) {
+          <span class="form-error">A senha deve ter no mínimo 6 caracteres</span>
+        }
+      </div>
+
+      <button
+        type="submit"
+        class="btn-primary"
+        [disabled]="loading()"
+      >
+        @if (loading()) {
+          <span class="spinner-sm"></span> Entrando...
+        } @else {
+          <span class="btn-text">ENTRAR</span>
+        }
+      </button>
+
+    </form>
+
+    <!-- Demo Access Hint -->
+    <div class="login-hint">
+      <p class="text-muted">Acesso Demo: <strong>admin&#64;nexus.com</strong> / <strong>nexus123</strong></p>
+    </div>
+
+  </div>
+</div>

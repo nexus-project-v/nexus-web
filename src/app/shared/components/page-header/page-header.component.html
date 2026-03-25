@@ -1,0 +1,16 @@
+<div class="page-header">
+  <div class="header-left">
+    @if (showBack()) {
+      <button class="back-btn" (click)="back.emit()">← Voltar</button>
+    }
+    <div>
+      <h1 class="page-title">{{ title() }}</h1>
+      @if (subtitle()) {
+        <p class="page-subtitle">{{ subtitle() }}</p>
+      }
+    </div>
+  </div>
+  <div class="header-actions">
+    <ng-content />
+  </div>
+</div>
